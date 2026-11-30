@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.ms.banking_app.dto.AccountDto;
 import com.ms.banking_app.entity.Account;
+import com.ms.banking_app.exception.AccountException;
 import com.ms.banking_app.mapper.AccountMapper;
 import com.ms.banking_app.repository.AccountRepository;
 import com.ms.banking_app.service.AccountService;
@@ -31,14 +32,14 @@ public class AccountServiceImpl implements AccountService{
 	@Override
 	public AccountDto getAccountById(Long id) {
 		Account account = accountRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Account not found"));
+				.orElseThrow(() -> new AccountException("Account not found"));
 		return AccountMapper.mapToAccountDto(account);
 	}
 
 	@Override
 	public AccountDto deposit(Long id, double amount) {
 		Account account = accountRepository.findById(id)
-				.orElseThrow( () -> new RuntimeException("Account not found"));
+				.orElseThrow( () -> new AccountException("Account not found"));
 		double total = account.getBalance() + amount;
 		account.setBalance(total);
 		Account savedAccount = accountRepository.save(account);
@@ -48,9 +49,9 @@ public class AccountServiceImpl implements AccountService{
 	@Override
 	public AccountDto withdraw(Long id, double amount) {
 		Account account = accountRepository.findById(id)
-				.orElseThrow( () -> new RuntimeException("Account not found"));
+				.orElseThrow( () -> new AccountException("Account not found"));
 		if(account.getBalance() < amount) {
-			throw new RuntimeException("InSufficient Balance");
+			throw new AccountException("InSufficient Balance");
 		}
 		double total = account.getBalance() - amount;
 		account.setBalance(total);
@@ -68,7 +69,7 @@ public class AccountServiceImpl implements AccountService{
 	@Override
 	public void deleteAccount(Long id) {
 		accountRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Account not found"));
+				.orElseThrow(() -> new AccountException("Account not found"));
 		accountRepository.deleteById(id);
 	}
 	
